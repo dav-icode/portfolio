@@ -1,0 +1,114 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Tabela com informações pessoais
+model Davi {
+  id          String   @id @default(cuid())
+  nome        String
+  idade       Int
+  titulo      String?  // Ex: "Desenvolvedor Full Stack"
+  bio         String?  // Descrição mais completa sobre você
+  imagem      String?  // URL da imagem de perfil
+  email       String   @unique
+  github      String?
+  linkedin    String?
+  whatsapp    String?
+  instagram   String?  // Opcional, caso queira adicionar
+  twitter     String?  // Opcional
+  cv          String?  // Link para o CV/Resume
+  localizacao String?  // Ex: "São Paulo, Brasil"
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Tabela de projetos do portfolio
+model Projeto {
+  id             String       @id @default(cuid())
+  nome           String
+  descricao      String       // Descrição do projeto
+  descricaoBreve String?      // Descrição curta para cards
+  imagem         String?      // Imagem principal do projeto
+  imagens        String?      // JSON string com array de imagens extras
+  linkDemo       String?      // Link para o projeto em produção
+  linkGithub     String?      // Link para o repositório
+  tecnologias    String       // JSON string com array de tecnologias usadas
+  destaque       Boolean      @default(false) // Para projetos em destaque
+  categoria      String?      // Ex: "Web", "Mobile", "Backend", etc
+  status         String       @default("concluido") // "em_desenvolvimento", "concluido"
+  ordem          Int          @default(0) // Para ordenar os projetos
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  
+  // Relação com habilidades usadas no projeto
+  habilidades    Habilidade[]
+}
+
+// Tabela de habilidades/tecnologias
+model Habilidade {
+  id         String    @id @default(cuid())
+  nome       String    @unique // Ex: "React", "Node.js", "TypeScript"
+  categoria  String    // Ex: "Frontend", "Backend", "Database", "DevOps"
+  nivel      Int       @default(1) // 1-5 para indicar proficiência
+  icone      String?   // URL ou nome do ícone (ex: para react-icons)
+  cor        String?   // Cor hex para badges
+  ordem      Int       @default(0)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  
+  // Relação com projetos
+  projetos   Projeto[]
+}
+
+// Tabela para experiências profissionais (opcional)
+model Experiencia {
+  id          String   @id @default(cuid())
+  cargo       String
+  empresa     String
+  descricao   String?
+  dataInicio  DateTime
+  dataFim     DateTime?  // Null se for emprego atual
+  atual       Boolean  @default(false)
+  tecnologias String?  // JSON string com tecnologias usadas
+  ordem       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Tabela para formação educacional (opcional)
+model Formacao {
+  id          String   @id @default(cuid())
+  curso       String
+  instituicao String
+  descricao   String?
+  dataInicio  DateTime
+  dataFim     DateTime?
+  concluido   Boolean  @default(false)
+  certificado String?  // Link para certificado
+  ordem       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// Tabela para mensagens de contato do portfolio
+model Contato {
+  id         String   @id @default(cuid())
+  firstname  String
+  lastname   String
+  email      String
+  phone      String?
+  message    String
+  lido       Boolean  @default(false)
+  respondido Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
